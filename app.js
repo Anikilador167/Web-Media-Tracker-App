@@ -410,3 +410,13 @@ window.addEventListener('DOMContentLoaded', async () => {
     console.error('Falha ao inicializar o Media Tracker:', err);
   }
 });
+
+// Registro do Service Worker para suporte PWA/Offline
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('Service Worker registrado com sucesso!'))
+      .catch((err) => console.error('Falha ao registrar Service Worker:', err));
+  });
+}
+

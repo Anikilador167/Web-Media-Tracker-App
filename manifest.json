@@ -1,0 +1,25 @@
+{
+  "short_name": "MediaTracker",
+  "name": "Meu Media Tracker",
+  "description": "Gerenciador offline de jogos, filmes e séries",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#1e1e2e",
+  "theme_color": "#1e1e2e",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "pt-BR"
+}

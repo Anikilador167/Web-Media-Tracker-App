@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Media Tracker</title>
+
+  <!-- PWA & Mobile Configs -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e1e2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Estilos e Fontes -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="header-title">
+      <h1>Media Tracker</h1>
+      <span id="pwa-status" class="badge-offline">Offline</span>
+    </div>
+
+    <!-- Navegação de Mídias (Abas) -->
+    <nav class="media-tabs">
+      <button class="tab-btn active" data-type="games">🎮 Jogos</button>
+      <button class="tab-btn" data-type="movies">🎬 Filmes</button>
+      <button class="tab-btn" data-type="series">📺 Séries</button>
+    </nav>
+  </header>
+
+  <!-- Barra de Busca e Filtros de Status -->
+  <section class="controls-section">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Buscar título..." autocomplete="off">
+    </div>
+    
+    <div class="filter-chips" id="filter-chips">
+      <button class="chip active" data-filter="all">Todos</button>
+      <button class="chip" data-filter="playing">Playing / Watching</button>
+      <button class="chip" data-filter="completed">Concluídos</button>
+      <button class="chip" data-filter="paused">Pausados</button>
+      <button class="chip" data-filter="backlog">Backlog</button>
+    </div>
+  </section>
+
+  <!-- Container Principal de Cards -->
+  <main class="content-container">
+    <div id="media-grid" class="media-grid">
+      <!-- Os cards de jogos, filmes e séries serão injetados dinamicamente via JS aqui -->
+    </div>
+    
+    <!-- Mensagem de lista vazia -->
+    <div id="empty-state" class="empty-state hidden">
+      <p>Nenhum item encontrado nesta categoria.</p>
+    </div>
+  </main>
+
+  <!-- Botão Flutuante de Adicionar (+) -->
+  <button id="fab-add" class="fab-btn" aria-label="Adicionar Novo Item">+</button>
+
+  <!-- Modal para Adicionar / Editar Mídia -->
+  <div id="media-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Novo Item</h2>
+        <button id="btn-close-modal" class="close-btn">&times;</button>
+      </div>
+
+      <form id="media-form">
+        <input type="hidden" id="item-id">
+
+        <!-- Categoria e Título -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-type">Tipo</label>
+            <select id="form-type" required>
+              <option value="games">🎮 Jogo</option>
+              <option value="movies">🎬 Filme</option>
+              <option value="series">📺 Série</option>
+            </select>
+          </div>
+          <div class="form-group flex-2">
+            <label for="form-title">Título</label>
+            <input type="text" id="form-title" placeholder="Ex: Elden Ring" required>
+          </div>
+        </div>
+
+        <!-- URL da Capa -->
+        <div class="form-group">
+          <label for="form-cover">URL da Capa (Imagem)</label>
+          <input type="url" id="form-cover" placeholder="https://link-da-imagem.com/capa.jpg">
+        </div>
+
+        <!-- Status e Plataforma/Software -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-status">Status Atual</label>
+            <select id="form-status">
+              <option value="backlog">📦 Backlog</option>
+              <option value="playing">▶️ Jogando / Assistindo</option>
+              <option value="completed">✅ Concluído</option>
+              <option value="paused">⏸️ Pausado</option>
+              <option value="abandoned">❌ Abandonado</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="form-platform">Plataforma / Local</label>
+            <input type="text" id="form-platform" placeholder="Ex: PC, Steam Deck, Netflix">
+          </div>
+        </div>
+
+        <!-- Software de Emulação e Companheiro -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-emulation">Software / Emulador</label>
+            <input type="text" id="form-emulation" placeholder="Ex: PCSX2, RetroArch (Opcional)">
+          </div>
+          <div class="form-group flex-1">
+            <label for="form-companion">Acompanhado por</label>
+            <input type="text" id="form-companion" placeholder="Ex: Solo, Esposa, Amigos">
+          </div>
+        </div>
+
+        <!-- Datas de Início e Fim -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-started">Data de Início</label>
+            <input type="date" id="form-started">
+          </div>
+          <div class="form-group flex-1">
+            <label for="form-finished">Data de Término</label>
+            <input type="date" id="form-finished">
+          </div>
+        </div>
+
+        <!-- Avaliação e Anotações -->
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="form-rating">Nota (0 a 10)</label>
+            <input type="number" id="form-rating" min="0" max="10" step="0.5" placeholder="10">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-notes">Anotações / Resenha</label>
+          <textarea id="form-notes" rows="3" placeholder="Sua opinião, conquistas ou progresso..."></textarea>
+        </div>
+
+        <!-- Botões de Ação do Modal -->
+        <div class="modal-actions">
+          <button type="button" id="btn-delete-item" class="btn-danger hidden">🗑️ Excluir</button>
+          <div class="actions-right">
+            <button type="button" id="btn-cancel-modal" class="btn-secondary">Cancelar</button>
+            <button type="submit" class="btn-primary">💾 Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts do App e do Service Worker -->
+  <script src="app.js"></script>
+  <script>
+    // Registro do Service Worker para suporte Offline PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registrado!', reg))
+          .catch(err => console.error('Erro ao registrar Service Worker:', err));
+      });
+    }
+  </script>
+</body>
+</html>

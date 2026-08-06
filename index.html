@@ -1,109 +1,146 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Media Tracker</title>
-
-  <!-- PWA & Mobile Configs -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1e1e2e">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-
-  <!-- Estilos e Fontes -->
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <!-- Cabeçalho Principal -->
-  <header class="app-header">
-    <div class="header-title">
-      <h1>Media Tracker</h1>
-      <span id="pwa-status" class="badge-offline">Offline</span>
+<!-- MODAL DE CADASTRO COM BUSCA DE API -->
+<div id="media-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modal-title">Novo Item</h2>
+      <button type="button" id="btn-close-modal" class="btn-icon">&times;</button>
     </div>
 
-    <!-- Navegação de Mídias (Abas) -->
-    <nav class="media-tabs">
-      <button class="tab-btn active" data-type="games">🎮 Jogos</button>
-      <button class="tab-btn" data-type="movies">🎬 Filmes</button>
-      <button class="tab-btn" data-type="series">📺 Séries</button>
-    </nav>
-  </header>
-
-  <!-- Barra de Busca e Filtros de Status -->
-  <section class="controls-section">
-    <div class="search-bar">
-      <input type="text" id="search-input" placeholder="Buscar título..." autocomplete="off">
+    <!-- BUSCA DE JOGO VIA RAWG API -->
+    <div class="api-search-container" id="api-search-box">
+      <label for="api-search-input">Buscar Jogo na Nuvem (RAWG):</label>
+      <div class="search-flex">
+        <input type="text" id="api-search-input" placeholder="Ex: God of War, Elden Ring...">
+        <button type="button" id="btn-api-search" class="btn-primary">Buscar</button>
+      </div>
+      <div id="api-results" class="api-results-dropdown hidden"></div>
     </div>
-    
-    <div class="filter-chips" id="filter-chips">
-      <button class="chip active" data-filter="all">Todos</button>
-      <button class="chip" data-filter="playing">Playing / Watching</button>
-      <button class="chip" data-filter="completed">Concluídos</button>
-      <button class="chip" data-filter="paused">Pausados</button>
-      <button class="chip" data-filter="backlog">Backlog</button>
-    </div>
-  </section>
 
-  <!-- Container Principal de Cards -->
-  <main class="content-container">
-    <div id="media-grid" class="media-grid">
-      <!-- Os cards de jogos, filmes e séries serão injetados dinamicamente via JS aqui -->
-    </div>
-    
-    <!-- Mensagem de lista vazia -->
-    <div id="empty-state" class="empty-state hidden">
-      <p>Nenhum item encontrado nesta categoria.</p>
-    </div>
-  </main>
+    <form id="media-form">
+      <input type="hidden" id="item-id">
+      <input type="hidden" id="form-type" value="games">
 
-  <!-- Botão Flutuante de Adicionar (+) -->
-  <button id="fab-add" class="fab-btn" aria-label="Adicionar Novo Item">+</button>
-
-  <!-- Modal para Adicionar / Editar Mídia -->
-  <div id="media-modal" class="modal-overlay hidden">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 id="modal-title">Novo Item</h2>
-        <button id="btn-close-modal" class="close-btn">&times;</button>
+      <!-- DADOS DO JOGO (PREENCHIDOS PELA API) -->
+      <div class="form-group">
+        <label for="form-title">Título *</label>
+        <input type="text" id="form-title" required>
       </div>
 
-      <form id="media-form">
-        <input type="hidden" id="item-id">
+      <div class="form-group">
+        <label for="form-cover">URL da Capa</label>
+        <input type="url" id="form-cover">
+      </div>
 
-        <!-- Categoria e Título -->
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="form-type">Tipo</label>
-            <select id="form-type" required>
-              <option value="games">🎮 Jogo</option>
-              <option value="movies">🎬 Filme</option>
-              <option value="series">📺 Série</option>
-            </select>
-          </div>
-          <div class="form-group flex-2">
-            <label for="form-title">Título</label>
-            <input type="text" id="form-title" placeholder="Ex: Elden Ring" required>
-          </div>
-        </div>
-
-        <!-- URL da Capa -->
+      <div class="form-row">
         <div class="form-group">
-          <label for="form-cover">URL da Capa (Imagem)</label>
-          <input type="url" id="form-cover" placeholder="https://link-da-imagem.com/capa.jpg">
+          <label for="form-platform">Plataforma</label>
+          <input type="text" id="form-platform" placeholder="Ex: PlayStation 5, PC, SNES">
         </div>
+        <div class="form-group">
+          <label for="form-emulation">Emulador / Launcher</label>
+          <input type="text" id="form-emulation" placeholder="Ex: PCSX2, RetroArch, Steam">
+        </div>
+      </div>
 
-        <!-- Status e Plataforma/Software -->
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="form-status">Status Atual</label>
-            <select id="form-status">
-              <option value="backlog">📦 Backlog</option>
-              <option value="playing">▶️ Jogando / Assistindo</option>
-              <option value="completed">✅ Concluído</option>
-              <option value="paused">⏸️ Pausado</option>
+      <!-- GAME LOG (SEUS DADOS PESSOAIS) -->
+      <hr class="form-divider">
+      <h3>📋 Seu Game Log</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="form-status">Status</label>
+          <select id="form-status">
+            <option value="backlog">📦 Backlog</option>
+            <option value="playing">▶️ Jogando</option>
+            <option value="completed">✅ Concluído</option>
+            <option value="paused">⏸️ Pausado</option>
+            <option value="abandoned">❌ Abandonado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="form-rating">Sua Nota (0 a 10)</label>
+          <input type="number" id="form-rating" min="0" max="10" step="0.5">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="form-started">Data de Início</label>
+          <input type="date" id="form-started">
+        </div>
+        <div class="form-group">
+          <label for="form-finished">Data de Conclusão</label>
+          <input type="date" id="form-finished">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="form-notes">Anotações / Análise Pessoal</label>
+        <textarea id="form-notes" rows="3" placeholder="Suas impressões, conquistas marcantes, etc."></textarea>
+      </div>
+
+      <!-- CAMPOS OCULTOS GUARDADOS DA API -->
+      <input type="hidden" id="form-description">
+      <input type="hidden" id="form-released">
+      <input type="hidden" id="form-developer">
+
+      <div class="modal-actions">
+        <button type="button" id="btn-delete-item" class="btn-danger hidden">Excluir</button>
+        <button type="button" id="btn-cancel-modal" class="btn-secondary">Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar no Log</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ESTILO BACKLOGGD (DETALHES DO JOGO + GAME LOG) -->
+<div id="details-modal" class="modal hidden">
+  <div class="modal-content modal-large">
+    <button type="button" id="btn-close-details" class="btn-close-floating">&times;</button>
+    
+    <div id="details-hero" class="details-hero">
+      <img id="details-cover" src="" alt="Capa" class="details-cover-img">
+      <div class="details-header-info">
+        <h1 id="details-title">Título do Jogo</h1>
+        <div class="details-badges">
+          <span id="details-status-badge" class="badge">Status</span>
+          <span id="details-platform-badge" class="badge-sub">Plataforma</span>
+        </div>
+        <p id="details-release" class="details-meta">Lançamento: -</p>
+        <p id="details-developer" class="details-meta">Desenvolvedora: -</p>
+      </div>
+    </div>
+
+    <div class="details-body">
+      <!-- Seção com sinopse oficial da API -->
+      <div class="details-section">
+        <h3>📖 Sobre o Jogo</h3>
+        <p id="details-description">Sem descrição disponível.</p>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- Seção do seu Game Log Pessoal -->
+      <div class="details-section game-log-card">
+        <h3>🎮 Seu Game Log</h3>
+        <div class="log-grid">
+          <div><strong>Sua Nota:</strong> <span id="details-rating">⭐ -/10</span></div>
+          <div><strong>Início:</strong> <span id="details-started">-</span></div>
+          <div><strong>Término:</strong> <span id="details-finished">-</span></div>
+          <div><strong>Emulador/Plataforma:</strong> <span id="details-emulation">-</span></div>
+        </div>
+        <div class="log-notes-box">
+          <strong>Suas Anotações:</strong>
+          <p id="details-notes">Nenhuma anotação inserida.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="btn-edit-from-details" class="btn-primary">Editar Game Log</button>
+    </div>
+  </div>
+</div>
               <option value="abandoned">❌ Abandonado</option>
             </select>
           </div>

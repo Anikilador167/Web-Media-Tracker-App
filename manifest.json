@@ -1,0 +1,22 @@
+{
+  "name": "Media Tracker",
+  "short_name": "MediaTracker",
+  "description": "Seu organizador pessoal de jogos, filmes e séries",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#12131C",
+  "theme_color": "#12131C",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/12131C/74C7EC?text=Media",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/12131C/74C7EC?text=Media",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
